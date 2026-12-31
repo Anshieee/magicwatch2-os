@@ -191,4 +191,10 @@ the watch can break it.
 - [LVGL](https://lvgl.io) graphics library (MIT licence)
 - [B612](https://github.com/polarsys/b612) font, designed for aircraft cockpits ([SIL Open Font Licence](assets/fonts/OFL.txt))
 
+## Licence
+
+The code is under the [MIT licence](LICENSE), so you can use, change and share it. The B612
+font, and the files in `src/os/fonts/` made from it, stay under the
+[SIL Open Font Licence](assets/fonts/OFL.txt).
+
 This is a hobby project and isn't affiliated with Honor or Huawei.
