@@ -6,6 +6,7 @@
  */
 #include <SDL2/SDL.h>
 #include <stdbool.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "os.h"
@@ -88,7 +89,11 @@ int main(int argc, char ** argv)
     if(argc == 3 && strcmp(argv[1], "--shots") == 0) return sim_run_tour(argv[2]);
 
     lv_display_t * display = lv_sdl_window_create(SCREEN_D, SCREEN_D);
-    if(!display) return 1;
+    if(!display) {
+        fprintf(stderr, "Could not open a window: %s\n"
+                "With no screen (SSH, a server), run: mwos-sim --shots shots\n", SDL_GetError());
+        return 1;
+    }
     lv_sdl_window_set_title(display, "MagicWatch OS simulator (demo data)");
     lv_sdl_mouse_create();
     SDL_AddEventWatch(watch_keys, NULL);

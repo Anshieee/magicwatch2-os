@@ -5,6 +5,7 @@
  */
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #include "apps.h"
 #include "os.h"
@@ -140,6 +141,7 @@ static void expect(bool condition, const char * what)
 int sim_run_tour(const char * dir)
 {
     out_dir = dir;
+    mkdir(dir, 0755);                   /* fine if it already exists */
     sim_use_virtual_clock();
     lv_tick_set_cb(sim_virtual_tick);
 

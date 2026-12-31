@@ -1,88 +1,194 @@
-# Custom OS for the Honor MagicWatch 2 (MNS-B39, 46 mm)
+# MagicWatch 2 custom OS
 
-Version 1 of a watch interface: watch face, app list, stopwatch, timer and settings.
+A new interface for the Honor MagicWatch 2: watch face, stopwatch, timer and settings.
+You can try it on your computer right now. No watch needed.
 
-**It runs in a simulator on a PC. It cannot be installed on the watch yet.** There are
-no hardware drivers, and we do not know whether the chip can be reprogrammed. The next
-step is in [docs/HARDWARE.md](docs/HARDWARE.md).
+<p align="center">
+  <img src="docs/demo.gif" width="360" alt="The watch OS running: watch face, app list, stopwatch, timer and settings">
+</p>
 
-![Screens](docs/screens.png)
+> [!IMPORTANT]
+> **You can't install this on a watch yet.** It runs as a simulator on your computer.
+> Please don't try to flash it onto anything. See [Will it run on a real watch?](#will-it-run-on-a-real-watch)
 
-## Run it
+## Try it
 
-Needs GCC or Clang, CMake, Ninja and SDL2.
+It takes three steps and a few minutes.
+
+### 1. Install the tools
+
+Pick your system and run the command in a terminal.
+
+**Ubuntu, Debian, Linux Mint, Pop!_OS**
 
 ```sh
-# Only if third_party/lvgl is missing:
-git clone --depth 1 --branch v9.6.1 https://github.com/lvgl/lvgl.git third_party/lvgl
+sudo apt update && sudo apt install git build-essential cmake libsdl2-dev
+```
 
-cmake -S . -B build -G Ninja
-cmake --build build
+**Fedora**
+
+```sh
+sudo dnf install git gcc gcc-c++ make cmake SDL2-devel
+```
+
+**Arch, Manjaro, CachyOS**
+
+```sh
+sudo pacman -S --needed base-devel git cmake sdl2-compat
+```
+
+<details>
+<summary><b>macOS</b> (not tested yet)</summary>
+
+Install [Homebrew](https://brew.sh) if you don't have it, then:
+
+```sh
+xcode-select --install
+brew install cmake sdl2
+```
+
+</details>
+
+<details>
+<summary><b>Windows</b> (not tested yet)</summary>
+
+Use WSL, which runs Linux inside Windows. Open PowerShell as administrator and run:
+
+```powershell
+wsl --install
+```
+
+Restart your computer, open **Ubuntu** from the Start menu, and follow the Ubuntu
+instructions above and everything below inside that window.
+
+</details>
+
+### 2. Download and build
+
+```sh
+git clone https://github.com/Anshieee/magicwatch2-os.git
+cd magicwatch2-os
+cmake -B build
+cmake --build build --parallel 4
+```
+
+The `cmake -B build` step downloads the graphics library (about 110 MB), so give it a
+moment. It only happens the first time.
+
+### 3. Run it
+
+```sh
 ./build/mwos-sim
 ```
 
+A round watch screen opens. Click on it, and you're using it.
+
 ## Controls
 
-The mouse is the touch screen.
+![How to control the watch with keyboard and mouse](docs/controls.png)
 
-| Input | Watch face | Elsewhere |
-|---|---|---|
-| Upper button (Up or A) | Open the app list | Return to the watch face |
-| Lower button (Down or S) | Open the stopwatch | Stopwatch and timer: start or pause |
-| Hold lower button | | Stopwatch and timer: reset |
-| Swipe right | | Go back one screen |
-| Swipe left | Open the app list | |
+## What's in it
 
-When a timer ends, any button or **Dismiss** closes the alert. "Vibration" is printed to
-the terminal.
+![Nine screens from the watch OS](docs/screens.png)
 
-## Colours
+- **Watch face** with time, date, battery, heart rate and steps. A green dot marks the seconds.
+- **Stopwatch** with laps.
+- **Timer** from 1 to 99 minutes, with an alert when it ends.
+- **Settings** for brightness and 12 or 24-hour time.
 
-Cyan means you can change it, green means running, amber means paused or needs
-attention, magenta means counting down. The background is black because unlit AMOLED
-pixels draw no power.
+A running stopwatch or timer keeps going when you leave it, and shows up on the watch face.
 
-## What is not real
+Colours always mean the same thing:
 
-- Heart rate, steps and battery are invented values.
-- Settings are forgotten when the program closes.
-- There are no notifications, phone connection or health tracking.
-
-## Layout
-
-| Path | Contents |
+| Colour | Meaning |
 |---|---|
-| `src/os/` | The OS. No PC-specific code; this is the part that would move to the watch. |
-| `src/platform/platform.h` | The functions a watch port must implement. |
-| `src/sim/` | PC window, fake sensors and the screenshot tour. |
-| `lv_conf.h` | Graphics library settings. |
-| `assets/fonts/` | B612 font (SIL Open Font License) and the script that converts it. |
-| `third_party/lvgl/` | LVGL 9.6.1 graphics library (MIT licence). |
+| Cyan | You can change this |
+| Green | Running |
+| Amber | Paused, or needs your attention |
+| Magenta | Counting down |
 
-## Screenshot tour
+Heart rate, steps and battery are made-up numbers, because there's no watch behind them.
+Settings reset when you close the window.
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| `SDL2 development files not found` | Run the install command in step 1 again, then `cmake -B build`. |
+| `No CMAKE_CXX_COMPILER could be found` | You're missing the C++ compiler (`g++` or `gcc-c++`). Run step 1 again. |
+| The download stops or fails | Check your connection, delete the `build` folder, then run both `cmake` commands again. |
+| `cmake: command not found` | Step 1 didn't finish. Run it again and read its last few lines. |
+| Your computer freezes while building | Build with `--parallel 2` instead. |
+| `Could not open a window` | You're probably on a server or over SSH. See below. On Windows, run `wsl --update` in PowerShell. |
+| Keys do nothing | Click the watch window first. |
+
+**No screen?** This saves a picture of every screen, as `.ppm` image files, into a folder
+called `shots`:
 
 ```sh
-mkdir -p build/shots
-./build/mwos-sim --shots build/shots
+./build/mwos-sim --shots shots
 ```
 
-This drives every screen with scripted taps, swipes and button presses, checks that it
-lands where expected, and saves PPM images. It also prints how many pixels each step
-redrew per frame.
+Still stuck? [Open an issue](https://github.com/Anshieee/magicwatch2-os/issues) and paste
+the command you ran and what it printed.
 
-## Speed
+## How it works
 
-These are redraw sizes from the simulator. They are **not** frame rates measured on the
-watch. A 120 MHz processor has 2,000,000 cycles per frame at 60 fps.
+Getting around:
 
-| Situation | Pixels redrawn per frame | Cycles available per pixel |
-|---|---|---|
-| Watch face, seconds dot moving (the frame where the minute changes is larger) | under 8,000 | over 250 |
-| Stopwatch or timer running | under 34,000 | over 50 |
-| Sliding between screens (whole screen) | 206,116 | about 10 |
+```mermaid
+flowchart LR
+    Face["Watch face"] -- "upper button or swipe left" --> Apps["App list"]
+    Face -- "lower button" --> Stopwatch
+    Apps --> Stopwatch
+    Apps --> Timer
+    Apps --> Settings
+```
 
-The first two leave plenty of room. The slide animation is the likely problem on real
-hardware, and may need to be shortened or removed (`SLIDE_MS` in `src/os/os.c`).
+The interface never talks to hardware directly. It asks for time, battery and so on through
+a short list of functions, so the same code can sit on a simulator or a watch:
 
-The seconds dot moves about 22 pixels a second, so it visibly changes about 22 times a
-second even though the screen can refresh at 60 Hz.
+```mermaid
+flowchart TB
+    OS["Interface<br/>src/os"] --> LVGL["LVGL<br/>draws the pixels"]
+    OS --> HAL["Hardware functions<br/>src/platform/platform.h"]
+    HAL --> SIM["Your computer<br/>src/sim"]
+    HAL -.-> WATCH["Real watch<br/>not written yet"]
+```
+
+| Folder or file | What's there |
+|---|---|
+| `src/os/` | The interface: one file per screen |
+| `src/platform/` | The hardware functions |
+| `src/sim/` | The window and the fake sensors |
+| `assets/fonts/` | The font, and the script that converts it |
+| `docs/` | Pictures and the hardware guide |
+| `AGENTS.md` | Notes for coding agents |
+
+## Will it run on a real watch?
+
+Not yet, and it might never. Here is where things stand.
+
+The main processor appears to be an STM32L4R9, a well-documented microcontroller. This
+comes from a [teardown of the closely related Huawei Watch GT 2](https://www.techinsights.com/products/ddt-2001-803),
+not of this exact model. Wear OS and Play Store apps are out of reach on this hardware.
+
+Whether custom software can be installed depends on a lock set at the factory, which
+nobody here has checked yet.
+
+- [x] Build the interface in a simulator
+- [ ] Check whether the chip is locked
+- [ ] Work out how the screen, touch and buttons are wired
+- [ ] Write the drivers
+- [ ] Sensors and Bluetooth
+
+**Own a MagicWatch 2 or Watch GT 2 and like taking things apart?** Photos of the circuit
+board would help a lot. Read the [hardware guide](docs/HARDWARE.md) first, because opening
+the watch can break it.
+
+## Credits
+
+- [LVGL](https://lvgl.io) graphics library (MIT licence)
+- [B612](https://github.com/polarsys/b612) font, designed for aircraft cockpits ([SIL Open Font Licence](assets/fonts/OFL.txt))
+
+This is a hobby project and isn't affiliated with Honor or Huawei.

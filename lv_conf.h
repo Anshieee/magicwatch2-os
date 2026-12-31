@@ -16,6 +16,9 @@
 #define LV_LOG_PRINTF 1
 
 #define LV_USE_SDL 1               /* simulator only */
+/* Draw the window in software. Virtual machines, WSL and remote desktops often
+ * have no GPU renderer, and asking for one makes the window fail to open. */
+#define LV_SDL_ACCELERATED 0
 
 #define LV_BUILD_EXAMPLES 0
 #define LV_BUILD_DEMOS 0

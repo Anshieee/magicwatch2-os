@@ -1,57 +1,63 @@
-# Step 1: open the watch and take photos
+# Opening the watch
 
-The goal is only to see the circuit board. **Connect nothing to it and flash nothing
-yet.** The photos tell us which chips are on your model and where the debug contacts
-might be.
+The first hardware step is simply to **see the circuit board and photograph it**. Connect
+nothing to it and flash nothing. The photos show which chips a particular model has and
+where its debug contacts might be.
 
-## Before you start
+> [!WARNING]
+> Do this only with a watch you can afford to lose.
+>
+> - It will not be water resistant afterwards. Treat that as permanent.
+> - A torn ribbon cable or a damaged screen can leave the watch dead.
+> - There is a lithium battery inside. Run it down first, use plastic tools, and never pry
+>   against it or puncture it. If it swells, smells or gets hot, stop.
 
-- The watch will not be water resistant afterwards. Treat that as permanent.
-- You can tear a ribbon cable or damage the screen and end up with a dead watch.
-- There is a lithium battery inside. Run it down first, use plastic tools, and never
-  pry against or puncture the battery. If it swells, smells or gets hot, stop.
+## Tools
 
-Tools: Torx T2 driver, Phillips #00 driver, plastic spudger, fine tweezers.
+Torx T2 screwdriver, Phillips #00 screwdriver, plastic spudger, fine tweezers.
 
 ## Opening the back
 
-This follows
+Follow the pictures in
 [iFixit's guide for the Huawei Watch GT 2 (46 mm)](https://www.ifixit.com/Guide/Huawei+Watch+GT+2+(46+mm)+Motherboard+&+Daughterboard+Replacement/138371).
-The MagicWatch 2 is very likely built the same way, but I have not confirmed it for
-MNS-B39. Keep the guide's pictures open while you work, and stop if your watch looks
-different.
+The MagicWatch 2 is very likely built the same way, but that isn't confirmed. Stop if your
+watch looks different.
 
 1. Take the watch off the charger and power it down. Remove the band.
 2. Remove the four Torx T2 screws from the back.
 3. Put the spudger into the middle speaker opening at the top edge and pry up the back
    cover. The clips are tight.
-4. **Do not pull the cover off.** A ribbon cable still joins it to the board. Swing it
-   open gently.
-5. **Stop here and take photos.** The guide goes on to remove shields and boards. Wait
-   until we have looked at what is visible.
+4. **Don't pull the cover off.** A ribbon cable still joins it to the board. Swing it open
+   gently.
+5. **Stop here.** The guide goes on to remove shields and boards. That isn't needed yet.
 
-## Photos to send
+Keep track of which screw went where so you can close it up again.
 
-- The whole inside, straight on, in bright even light.
-- Close-ups, in focus, of any lettering on chips.
-- Close-ups of any groups of small round metal pads.
+## Share your photos
 
-Note which screw and cable went where, so the watch can be reassembled.
+[Open an issue](https://github.com/Anshieee/magicwatch2-os/issues) with your watch's model
+number (on the watch under Settings, About) and:
 
-## What comes after (not yet)
+- the whole inside, straight on, in bright even light;
+- close-ups, in focus, of any lettering on chips;
+- close-ups of any groups of small round metal pads.
 
-1. From your photos we decide whether to remove the next layer, and which pads to probe.
-2. We find the two debug signals (SWDIO and SWCLK) and ground with a multimeter.
-3. With an ST-Link debug probe we **read** the chip's readout protection level.
+Photos are public, so leave out anything showing a serial number.
+
+## What comes after
+
+1. From the photos, decide whether to remove the next layer and which pads to probe.
+2. Find the two debug signals (SWDIO and SWCLK) and ground with a multimeter.
+3. With an ST-Link debug probe, **read** the chip's readout protection level.
 
 | Level | Meaning |
 |---|---|
-| 0 | We can back up the original firmware, then install ours |
-| 1 | Installing ours erases the original firmware for good |
-| 2 | The debug port is permanently disabled; this route is closed |
+| 0 | The original firmware can be backed up before installing anything |
+| 1 | Installing anything erases the original firmware for good |
+| 2 | The debug port is permanently disabled, so this route is closed |
 
-On level 1, just attaching a probe blocks the chip's access to its own program until
-power is fully removed, so the watch may freeze.
+On level 1, just attaching a probe blocks the chip's access to its own program until power
+is fully removed, so the watch may freeze.
 
-**Never click "unprotect", "mass erase", "full chip erase" or change the RDP option
-byte in any programming tool.** Those are the steps that destroy the original firmware.
+**Never click "unprotect", "mass erase", "full chip erase" or change the RDP option byte in
+any programming tool.** Those steps destroy the original firmware.
